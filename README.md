@@ -25,10 +25,14 @@ app is closed while editing.
 - Pin the `anki` Python package to the version of the installed Anki app, and
   upgrade them together.
 - Link [skills/clanki](skills/clanki/) into the agent's skills folder.
-- To run it by hand from any directory:
+- Optionally, install the CLI so `clanki` is on the PATH (`--editable` picks up
+  changes to the checkout):
 
   ```sh
-  uv run --project path/to/clanki clanki --help
+  uv tool install --editable path/to/clanki
   ```
+
+  Without installing, run it from any directory with
+  `uv run --project path/to/clanki clanki`.
 
 Development: see [AGENTS.md](AGENTS.md).

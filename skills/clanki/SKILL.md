@@ -6,15 +6,16 @@ description: Query, add, import and edit notes in the user's local Anki collecti
 # clanki
 
 A CLI for the user's local Anki collection, and opinions on what makes a good
-card. It isn't installed; run it through the repo this skill lives in (the skill
-is that repo's `skills/clanki/`, usually symlinked into the agent's skills
-folder; the repo is two levels above the resolved skill folder):
+card. Run `clanki` if it's on the PATH. If it isn't installed, run it through
+the repo this skill lives in (the skill is that repo's `skills/clanki/`, usually
+symlinked into the agent's skills folder; the repo is two levels above the
+resolved skill folder):
 
 ```sh
 uv run --project <repo> clanki --help
 ```
 
-Below, `clanki` is short for that.
+Below, `clanki` means whichever of the two works.
 
 ## API
 
@@ -111,7 +112,108 @@ Format:
   for where the card came from (e.g. `src::chat`). Leave existing notes' tags
   alone unless asked.
 
-## Examples
+## Example cards
+
+Quoted from the prior art below, as `front → back`. ✗ marks a card the source
+rewrites, followed by its rewrite.
+
+Atomic and precise (Matuschak, Wozniak):
+
+- ✗ What do you need to make chicken stock?
+- What type of chicken parts are used in stock? → Bones.
+- ✗ Why do we use bones to make chicken stock? → They're full of gelatin, which
+  produces a rich texture.
+- How do bones produce a chicken stock's rich texture? → They're full of gelatin.
+- ✗ What are the characteristics of the Dead Sea? → *(a paragraph)*
+- Where is the Dead Sea located? → on the border between Israel and Jordan
+- Why is the Dead Sea called Dead? → because only simple organisms can live in it
+
+Too long, split into terms and definitions (Borretti):
+
+- ✗ What are the different types of interneuron? → Local: form circuits with
+  nearby neurons. Relay: have long axons and communicate across brain regions.
+- What are the types of interneuron? → Local, relay.
+- What are local interneurons? → Interneurons that form circuits with nearby
+  neurons.
+- What is the term for an interneuron that forms circuits with nearby neurons?
+  → Local interneuron.
+
+Lists and sequences (Matuschak, Wozniak):
+
+- ✗ What are typical aromatics used in chicken stock? → onion, carrots, celery,
+  garlic, and parsley.
+- Chicken stock is made with chicken, water, and what other category of
+  ingredients? → Aromatics.
+- Cloze, one card per item, same order every time: Typical chicken stock
+  aromatics: onion, carrots, celery, garlic, ??? (herb) → Parsley.
+- ✗ What is the sequence of letters in the alphabet? → abcdefghijklmnopqrstuvwxyz
+- Fill out the missing letters of the alphabet A ... ... ... E → B, C, D
+
+Procedures, one card per step transition (Matuschak):
+
+- When making chicken stock, what should you do after the pot reaches a simmer?
+  → Lower the temperature to a bare simmer.
+- How long must chicken stock simmer? → 90m.
+
+Open lists, from an example to the tag (Matuschak):
+
+- When puréeing vegetables to make soup, how can I produce a richer flavor
+  without adding fat? → Thin the purée with chicken stock instead of water.
+
+Cues and wording (Matuschak, Wozniak):
+
+- ✗ ??? (rhymes with parrots) → Carrots. *The cue gives it away.*
+- ✗ Does chicken stock typically make vegetable dishes taste like chicken? → No.
+- How does chicken stock affect the flavor of vegetable dishes? → It makes them
+  taste more "complete."
+- ✗ What does GRE stand for in biochemistry? → glucocorticoid response element
+- bioch: GRE → glucocorticoid response element
+- ✗ derog: adj: shamelessly conscious of one's failings and asking in a begging
+  way → cringing
+- derog: adj: shamelessly humble and supplicant → cringing
+
+Redundancy (Borretti, Matuschak):
+
+- What is magma? → Liquid rock under the Earth's surface.
+- What is the term for liquid rock under surface of the Earth? → Magma.
+- Why does adding water lower the melting point of rock? → Because water
+  molecules disrupt the bonds in the rock minerals.
+- What kinds of cell make up the nervous system? → Neurons and glia.
+- Astrocytes are a kind of… → Macroglia.
+- Informally: what is a vector space? → A set whose elements can be added or
+  scaled.
+- Vector spaces: state: commutativity of addition → $u + v = v + u$
+- How is stock different from soup broth? → Soup broth has a more complete
+  flavor; stock isn't meant to stand on its own.
+- What regex matches a digit? → `\d`
+- What does `\d` match? → A digit 0-9.
+
+Technical material (Quantum Country):
+
+- The state of a qubit is a two-dimensional v___. → vector *(a first-letter cue)*
+- What are three types of physical system which could potentially be used to
+  store a qubit? → Examples include (other answers also fine): electron,
+  photon, atom
+- How many steps are involved in converting a classical circuit for a function
+  $s$ into a clean computation of that function? → $3$
+- Briefly, what are the three steps in a clean computation of a function $s$ for
+  which we have a classical circuit? → Compute $s$, by converting classical gates
+  to quantum; copy the answer using a CNOT; uncompute, by reversing the gates and
+  inverting them.
+- Why would a neutrino make a good quantum wire? → It interacts very weakly with
+  other matter, and so the quantum state is very stable.
+- Why would a neutrino make a bad qubit? → It interacts very weakly with other
+  matter, and so it's hard to manipulate in a controlled fashion.
+- How many computational basis states are there for a $5$-qubit system? For an
+  $n$-qubit system? → $32$. $2^n$.
+- Why is the quantum search algorithm unlikely to be much use in searching
+  databases? → Because well-designed databases are often ordered using indices,
+  and you can search an ordered database much faster than quantum search
+  operates.
+- Where does the "classical" in the term "classical bits" come from? → The term
+  "classical physics"
+
+## Command examples
 
 Add a card the user suggests ("vocabulary: eschatology"), from a JSON file in
 your scratchpad:
@@ -186,3 +288,5 @@ The card rules above draw on:
 - Fernando Borretti, [Effective spaced repetition](https://borretti.me/article/effective-spaced-repetition/):
   understanding first, atomic and redundant cards, two-way questions,
   sequences, rewriting cards that fail late.
+- Andy Matuschak and Michael Nielsen, [Quantum Country](https://quantum.country/):
+  essays on quantum computing with cards embedded in the text.
