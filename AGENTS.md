@@ -1,6 +1,6 @@
-# anki-pipes: developer notes
+# clanki: developer notes
 
-The README explains the tool for people, `skills/anki-pipes/` for agents using
+The README explains the tool for people, `skills/clanki/` for agents using
 it, and `--help` documents the commands.
 
 ## Rules
@@ -8,7 +8,7 @@ it, and `--help` documents the commands.
 - `--help` is the CLI's documentation. Describe commands, options and output in
   docstrings and option help; markdown links to `--help` instead of repeating it.
 - Opinionated about cards, generic about content: how to write cards lives in
-  `skills/anki-pipes/SKILL.md`; no code or docs name a card source or a deck.
+  `skills/clanki/SKILL.md`; no code or docs name a card source or a deck.
 - Use Anki's own types and importers instead of parallel models.
 - Writes always go through Anki's API, inside `cli.session`, to keep the
   collection consistent. Reads can use the CLI's own SQLite connections, which

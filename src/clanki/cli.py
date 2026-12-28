@@ -20,11 +20,11 @@ import typer
 from anki.collection import AddNoteRequest, Collection
 from platformdirs import user_data_dir
 
-from anki_pipes import display, notes
-from anki_pipes.db import changes, query, transaction
-from anki_pipes.imports import import_file
+from clanki import display, notes
+from clanki.db import changes, query, transaction
+from clanki.imports import import_file
 
-PROFILE = os.environ.get("ANKI_PIPES_PROFILE", "User 1")
+PROFILE = os.environ.get("CLANKI_PROFILE", "User 1")
 DEFAULT_COLLECTION = Path(user_data_dir("Anki2", appauthor=False)) / PROFILE / "collection.anki2"
 
 app = typer.Typer(
@@ -51,9 +51,9 @@ def root(
     collection: Annotated[
         Path,
         typer.Option(
-            envvar="ANKI_PIPES_COLLECTION",
+            envvar="CLANKI_COLLECTION",
             help="collection.anki2 to use. Default: the desktop profile named by "
-            '$ANKI_PIPES_PROFILE ("User 1").',
+            '$CLANKI_PROFILE ("User 1").',
         ),
     ] = DEFAULT_COLLECTION,
 ) -> None:
@@ -196,7 +196,7 @@ def exec_(
     """Run a script's run(col) for a one-off edit and print what changed.
 
     The script defines run(col: anki.collection.Collection); whatever it returns is
-    printed. Keep scripts in the anki-pipes repo's scripts/ folder.
+    printed. Keep scripts in the clanki repo's scripts/ folder.
 
     Change the collection through Anki's API (col.find_notes, col.update_note,
     col.set_deck, col.decks.rename, col.tags.bulk_add, col.remove_notes, ...). col.db

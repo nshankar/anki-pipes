@@ -25,7 +25,7 @@ wheels = [
 ]
 
 [[package]]
-name = "anki-pipes"
+name = "clanki"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

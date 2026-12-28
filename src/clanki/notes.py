@@ -6,7 +6,7 @@ from anki.collection import Collection, SearchNode
 from anki.notes import Note, NoteFieldsCheckResult
 from pydantic import ConfigDict, Field, TypeAdapter, with_config
 
-from anki_pipes.db import connection
+from clanki.db import connection
 
 Name = Annotated[str, Field(min_length=1)]
 Tag = Annotated[str, Field(pattern=r"^\S+$")]  # Anki separates tags with spaces

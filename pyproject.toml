@@ -1,5 +1,5 @@
 [project]
-name = "anki-pipes"
+name = "clanki"
 version = "0.1.0"
 description = "Small CLI for adding, importing and editing notes in a local Anki collection"
 authors = [
@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-anki-pipes = "anki_pipes.cli:main"
+clanki = "clanki.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

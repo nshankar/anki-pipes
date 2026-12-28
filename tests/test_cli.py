@@ -8,7 +8,7 @@ from anki import import_export_pb2 as ie
 from anki.collection import Collection, DeckIdLimit
 from typer.testing import CliRunner, Result
 
-from anki_pipes.cli import app
+from clanki.cli import app
 
 runner = CliRunner()
 

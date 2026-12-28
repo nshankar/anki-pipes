@@ -10,8 +10,8 @@ from rich.console import Console, Group, RenderableType
 from rich.table import Table
 from rich.text import Text
 
-from anki_pipes.db import Changes, Delta, Row
-from anki_pipes.notes import NoteSpec
+from clanki.db import Changes, Delta, Row
+from clanki.notes import NoteSpec
 
 console = Console(highlight=False)
 

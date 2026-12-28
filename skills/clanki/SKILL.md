@@ -1,24 +1,24 @@
 ---
-name: anki-pipes
-description: Query, add, import and edit notes in the user's local Anki collection with the anki-pipes CLI, and write good flashcards. Use when the user suggests a flashcard ("vocabulary: eschatology", "make a card for…"), hands over a deck file (.apkg, .csv/.tsv, .json) to import, asks what's in their Anki collection, or wants a one-off change to existing cards.
+name: clanki
+description: Query, add, import and edit notes in the user's local Anki collection with the clanki CLI, and write good flashcards. Use when the user suggests a flashcard ("vocabulary: eschatology", "make a card for…"), hands over a deck file (.apkg, .csv/.tsv, .json) to import, asks what's in their Anki collection, or wants a one-off change to existing cards.
 ---
 
-# anki-pipes
+# clanki
 
 A CLI for the user's local Anki collection, and opinions on what makes a good
 card. It isn't installed; run it through the repo this skill lives in (the skill
-is that repo's `skills/anki-pipes/`, usually symlinked into the agent's skills
+is that repo's `skills/clanki/`, usually symlinked into the agent's skills
 folder; the repo is two levels above the resolved skill folder):
 
 ```sh
-uv run --project <repo> anki-pipes --help
+uv run --project <repo> clanki --help
 ```
 
-Below, `anki-pipes` is short for that.
+Below, `clanki` is short for that.
 
 ## API
 
-Read `anki-pipes COMMAND --help` before first using a command; it is the
+Read `clanki COMMAND --help` before first using a command; it is the
 reference for arguments, input formats and output.
 
 - `sql STATEMENT`: one read-only query; `--help` lists the schema.
@@ -123,14 +123,14 @@ your scratchpad:
 ```
 
 ```sh
-anki-pipes add notes.json --dry-run   # show the user, wait for confirmation
-anki-pipes add notes.json
+clanki add notes.json --dry-run   # show the user, wait for confirmation
+clanki add notes.json
 ```
 
 Which decks were reviewed in the last 30 days:
 
 ```sh
-anki-pipes sql "SELECT d.name, COUNT() AS reviews FROM revlog r
+clanki sql "SELECT d.name, COUNT() AS reviews FROM revlog r
   JOIN cards c ON c.id = r.cid JOIN decks d ON d.id = c.did
   WHERE r.id > (strftime('%s', 'now') - 30 * 86400) * 1000
   GROUP BY d.name ORDER BY reviews DESC"
