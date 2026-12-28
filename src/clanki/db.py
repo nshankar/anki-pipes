@@ -6,7 +6,7 @@ Our own connections (sqlite3) open the real database only through `immutable`.
 """
 
 import sqlite3
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any, TypedDict
@@ -50,6 +50,12 @@ def unicase(a: str, b: str) -> int:
     return (a > b) - (a < b)
 
 
+def deck_name(raw: str) -> str:
+    """Anki stores deck names with \\x1f between levels ("A\\x1fB"); add, Anki's searches
+    and everything we print spell them "A::B"."""
+    return raw.replace("\x1f", "::")
+
+
 def immutable_uri(path: Path) -> str:
     """SQLite URI that opens path read-only without locks or -wal/-shm files beside it;
     changes still in an unmerged write-ahead log aren't seen."""
@@ -70,20 +76,18 @@ def query(statement: str, path: Path) -> tuple[list[str], list[Row]]:
     """Run one read-only statement on the collection database and return (column
     names, rows)."""
     with immutable(path) as conn:
-        # Anki stores deck names with char(31) between levels ("A\x1fB"), but add and
-        # Anki's searches spell them "A::B". A temp view named decks shadows main.decks
-        # (SQLite looks in temp first), so queries see and match "A::B" and a copied name
+        # A temp view named decks shadows main.decks (SQLite looks in temp first), so
+        # queries see and match deck names as "A::B" (see `deck_name`), and a copied name
         # can't silently create a new deck. main.decks still has the raw names.
+        conn.create_function("deck_name", 1, deck_name, deterministic=True)
         columns = [row[1] for row in conn.execute("PRAGMA main.table_info(decks)")]
         names = ", ".join(
-            "REPLACE(name, char(31), '::') AS name" if c == "name" else c for c in columns
+            'deck_name("name") AS "name"' if c == "name" else f'"{c}"' for c in columns
         )
         conn.execute(f"CREATE TEMP VIEW decks AS SELECT {names} FROM main.decks")
         cursor = conn.execute(statement)
         return [d[0] for d in cursor.description or []], cursor.fetchall()
 
-
-DECK = "REPLACE({}.name, char(31), '::')"
 
 NOTE_DELTAS = """
 SELECT COALESCE(n.id, b.id), b.sfld, n.sfld
@@ -92,16 +96,16 @@ WHERE n.id IS NULL OR b.id IS NULL OR n.flds != b.flds OR n.tags != b.tags OR n.
 ORDER BY 1
 """
 
-CARD_DELTAS = f"""
-SELECT COALESCE(c.id, b.id), {DECK.format("bd")}, {DECK.format("cd")}
+CARD_DELTAS = """
+SELECT COALESCE(c.id, b.id), bd.name, cd.name
 FROM cards c FULL JOIN before.cards b ON b.id = c.id
 LEFT JOIN before.decks bd ON bd.id = b.did LEFT JOIN decks cd ON cd.id = c.did
 WHERE c.id IS NULL OR b.id IS NULL OR c.did != b.did
 ORDER BY 1
 """
 
-DECK_DELTAS = f"""
-SELECT COALESCE(d.id, b.id), {DECK.format("b")}, {DECK.format("d")}
+DECK_DELTAS = """
+SELECT COALESCE(d.id, b.id), b.name, d.name
 FROM decks d FULL JOIN before.decks b ON b.id = d.id
 WHERE d.id IS NULL OR b.id IS NULL OR d.name != b.name
 ORDER BY 1
@@ -136,11 +140,15 @@ def changes(col: Collection) -> Changes:
     """Rows that differ between the open collection and `before`; call inside
     `transaction`."""
     d = connection(col)
-    notes, cards, decks = (
-        [
-            Delta(id=i, before=None if b is None else str(b), after=None if a is None else str(a))
+
+    def deltas(statement: str, show: Callable[[Any], str]) -> list[Delta]:
+        return [
+            Delta(id=i, before=None if b is None else show(b), after=None if a is None else show(a))
             for i, b, a in d.all(statement)
         ]
-        for statement in (NOTE_DELTAS, CARD_DELTAS, DECK_DELTAS)
+
+    return Changes(
+        notes=deltas(NOTE_DELTAS, str),
+        cards=deltas(CARD_DELTAS, deck_name),
+        decks=deltas(DECK_DELTAS, deck_name),
     )
-    return Changes(notes=notes, cards=cards, decks=decks)

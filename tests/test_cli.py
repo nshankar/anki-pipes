@@ -70,13 +70,15 @@ def test_add_then_sql(col_path: Path) -> None:
     result = run(
         col_path,
         "sql",
-        "SELECT REPLACE(d.name, char(31), '::') AS deck, n.flds, n.tags "
+        "SELECT d.name AS deck, n.flds, n.tags "
         "FROM notes n JOIN cards c ON c.nid = n.id JOIN decks d ON d.id = c.did",
     )
     assert result.stdout.splitlines() == [
         "deck\tflds\ttags",
         "Test::Words\teschatology | a meaning\t src::test ",
     ]
+    match = run(col_path, "sql", "SELECT COUNT() AS n FROM decks WHERE name = 'Test::Words'")
+    assert match.stdout == "n\n1\n"  # decks matches "A::B" spellings, not just prints them
 
 
 def test_duplicate_refused_unless_allowed(col_path: Path) -> None:
