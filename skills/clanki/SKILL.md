@@ -31,8 +31,9 @@ formats and output.
 - Dry-run every write first (`--dry-run`), show the user the result, and run for real only after
   they confirm, on the same unchanged file. Write files rather than piping stdin, so the real run is
   exactly what was shown.
-- Never write with SQL: not through `sql`, and not with `col.db` inside a script. Change notes
-  through Anki's API in an `exec` script.
+- Never write with SQL: not through `sql`, and not with `col.db` inside a script (reading with it is
+  fine). Raw writes skip what Anki keeps consistent: sync tracking, sort and checksum columns, card
+  generation. Change notes through Anki's API in an `exec` script.
 - One-off edits are scripts in the repo's `scripts/` folder, named `YYYY-MM-DD-what-it-does.py`.
   After the real run succeeds, commit the script (`chore(scripts): …`) and ask before pushing; if
   the user declines or the run fails, don't commit it. Read-only `exec` scripts and `add` JSON files
@@ -88,8 +89,8 @@ Format:
   reverse card, so context there gives the answer away.
 - `Basic` by default; `Basic (and reversed card)` when both directions are worth asking, e.g. a word
   and its definition; `Cloze` when the fact only makes sense inside a sentence.
-- Fields are HTML. `sfld` is Anki's plain-text copy for sorting and the duplicate check; read and
-  edit the field itself.
+- Fields are HTML. `sfld` is Anki's plain-text copy of the sort field; read and edit the field
+  itself.
 - Plain text, minimal HTML. No stray formatting: stray spaces, `&nbsp;`, `<div>` or `<br>`.
 - Vocabulary: the word alone on one side, a short definition in the user's own register on the
   other. Add an example sentence only when the definition alone is ambiguous.
@@ -125,6 +126,8 @@ Lists and sequences (Matuschak, Wozniak):
 
 - ✗ What are typical aromatics used in chicken stock? → onion, carrots, celery, garlic, and parsley.
 - Chicken stock is made with chicken, water, and what other category of ingredients? → Aromatics.
+- ✗ ??? (rhymes with parrots) → Carrots. _The cue gives it away; a category cue like "(herb)"
+  doesn't:_
 - Cloze, one card per item, same order every time: Typical chicken stock aromatics: onion, carrots,
   celery, garlic, ??? (herb) → Parsley.
 - ✗ What is the sequence of letters in the alphabet? → abcdefghijklmnopqrstuvwxyz
@@ -143,7 +146,6 @@ Open lists, from an example to the tag (Matuschak):
 
 Cues and wording (Matuschak, Wozniak):
 
-- ✗ ??? (rhymes with parrots) → Carrots. _The cue gives it away._
 - ✗ Does chicken stock typically make vegetable dishes taste like chicken? → No.
 - How does chicken stock affect the flavor of vegetable dishes? → It makes them taste more
   "complete."
@@ -222,6 +224,7 @@ only):
 
 ```python
 def run(col):
+    # prop:due=1 would leave out overdue cards
     return [col.get_card(cid).note().fields[0] for cid in col.find_cards("prop:due<=1")]
 ```
 

@@ -1,7 +1,7 @@
 [project]
 name = "clanki"
 version = "0.1.0"
-description = "Small CLI for adding, importing and editing notes in a local Anki collection"
+description = "A skill and CLI that lets an agent read and edit a local Anki collection"
 authors = [
     { name = "Nikhil Shankar", email = "nshankar@umich.edu" }
 ]

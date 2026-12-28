@@ -97,7 +97,7 @@ def sql(
       revlog     id (review time, ms since epoch), cid, ease (1-4: again..easy)
 
     Text columns use Anki's unicase collation: WHERE sfld = 'word' COLLATE unicase.
-    Due dates depend on Anki's scheduler; ask it from exec --dry-run instead.
+    Due dates depend on Anki's scheduler, not just cards.due.
     """
     columns, rows = query(statement, ctx.obj)
     shown = rows[:limit] if limit else rows
@@ -196,16 +196,10 @@ def exec_(
     """Run a script's run(col) for a one-off edit and print what changed.
 
     The script defines run(col: anki.collection.Collection); whatever it returns is
-    printed. Keep scripts in the clanki repo's scripts/ folder.
+    printed.
 
-    Change the collection through Anki's API (col.find_notes, col.update_note,
-    col.set_deck, col.decks.rename, col.tags.bulk_add, col.remove_notes, ...). col.db
-    is fine for reading ids with SQL, but don't write with it: raw writes skip what
-    Anki keeps consistent (sync tracking, sort and checksum columns, card generation).
-
-    With --dry-run it also answers read-only questions that need Anki's search or
-    scheduler, e.g. return col.find_cards("prop:due<=1") for cards due by
-    tomorrow (prop:due=1 leaves out overdue ones).
+    Anki's API: col.find_notes, col.update_note, col.set_deck, col.decks.rename,
+    col.tags.bulk_add, col.remove_notes, ...
     """
     spec = importlib.util.spec_from_file_location(script.stem, script)
     with session(ctx, dry_run=dry_run) as col:
