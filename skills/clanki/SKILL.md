@@ -38,8 +38,12 @@ formats and output.
   After the real run succeeds, commit the script (`chore(scripts): …`) and ask before pushing; if
   the user declines or the run fails, don't commit it. Read-only `exec` scripts and `add` JSON files
   go in your scratchpad, not the repo.
-- Ask before changing notetypes (fields, templates, `--update-notetypes`): Anki's next sync becomes
-  a one-way full sync.
+- Ask before changing notetypes: a template edit changes every card of that type.
+- Warn the user before a change that bumps the collection's schema time (`scm`): Anki's next sync
+  is then a one-way full sync (`SELECT scm > ls FROM col` is 1 until it runs). That's adding,
+  removing or reordering fields or card templates, changing the sort field, deleting a notetype or
+  deck options preset, moving notes to another notetype, and `import --update-notetypes`. Editing a
+  template's HTML or CSS, or renaming a template or notetype, syncs normally.
 - Before dry-running a package with media, tell the user its media files will be written even though
   the dry run rolls back.
 
